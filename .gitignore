@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.env
+.env.*
+tokens.json
+*.token
+.ruff_cache/
+.pytest_cache/
