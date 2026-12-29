@@ -34,6 +34,11 @@ line of product code is written.
      Evaluate B2B app ecosystems (e.g., Shopify/Atlassian/Slack/Chrome/ERP
      plugins), productized local or remote services, indie games/digital IP,
      arbitrage, and bilingual/niche B2B operations alongside software tools.
+   - **Diverge wide first, converge later.** During Stage 1 discovery, do NOT
+     prematurely drop ideas because they require in-person/offline work, active
+     upfront effort, non-SaaS delivery, or high-variance payoffs. Diverge
+     broadly first and apply the operator's stated session constraints only in
+     Stages 2–3.
 4. **Anti-DIY-AI filter.**
    - Every idea must answer: *"Why will a buyer pay for this instead of
      prompting ChatGPT/Claude themselves in 5 minutes?"*
@@ -53,12 +58,16 @@ Scale depth to the request: a quick sanity check on one idea can run Stages
    time budget (e.g., evenings/weekends, hours/week), starting capital,
    communication preference (introvert/async vs calls/in-person), jurisdiction
    & tax residency, languages, and existing domain skills or IP.
-2. **Fan out across 3–4 orthogonal opportunity buckets** using fast, low-cost
+2. **Fan out across 5 orthogonal opportunity buckets** using fast, low-cost
    parallel research subagents (such as `gemini-helium` when available):
    - Bucket A: B2B platform/marketplace ecosystems (existing buyer intent)
    - Bucket B: Productized B2B or local services (faster cash, async-capable)
    - Bucket C: Standalone micro-SaaS / data / automation utilities
    - Bucket D: Non-tech, arbitrage, bilingual/cross-border ops, or indie IP/games
+   - Bucket E: **Wildcard / Contrarian** (mandatory: at least 2–3
+     unconventional candidates outside Buckets A–D, e.g., offline/community
+     monetization, quant/data tools, acquiring/improving small existing assets,
+     grants/B2G, supply-chain/physical niches, or creative IP)
 3. **Deduplicate and shortlist** 8–15 concrete offers (each defined as:
    *specific buyer + painful job-to-be-done + delivery mechanism + price model*),
    not vague themes like "AI for SMBs".
