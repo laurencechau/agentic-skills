@@ -22,7 +22,7 @@ to `Gemini Helium` (`gemini-helium`) subagents.
 <Clear outcome and acceptance criteria, tied to Orca Item #<n>.>
 
 # Workspace & Git Boundaries
-- Work only in this child worktree (`<feature-branch>`). Never touch unrelated workspaces.
+- Work only in this isolated project worktree (`<feature-branch>`). Never touch unrelated workspaces.
 - Commit cleanly on this local feature branch when done.
 - **DO NOT** push to remote, merge to `main`, open PRs, deploy, spend money, or post externally.
 
@@ -48,13 +48,14 @@ Return:
 5. Known limitations, deferred P2 items, or owner decisions needed
 ```
 
-Launch command:
+Launch command (default for MVPs, prototypes, and active builds — keeps the
+worktree cleanly under its own repo with direct 1-hop coordinator ↔ Lead mail):
 
 ```bash
 orca orchestration worker-start \
   --spec-file /path/to/lead-spec.md \
   --task-title '<concise task title>' \
-  --worktree new-child \
+  --worktree new-top-level \
   --repo name:<project> \
   --agent antigravity \
   --model gemini-pro-orchestrator-neon \
@@ -63,7 +64,8 @@ orca orchestration worker-start \
 ```
 
 If you need a specific base branch (for example, stacking on an existing
-feature branch), add `--base-branch <ref>`.
+feature branch), add `--base-branch <ref>`. Reserve `--worktree new-child` for
+quick, throwaway one-off chores rather than ongoing project worktrees.
 
 ## 2. Routine / surgical worker spec (`fix-spec.md`)
 
@@ -79,7 +81,7 @@ documentation updates, config tweaks, and clearly specified changes.
 - Out of scope: unrelated refactors, dependency upgrades, formatting untouched files
 
 # Safety
-- Commit locally on this child worktree branch only.
+- Commit locally on this isolated worktree branch only.
 - Do NOT push, merge to `main`, deploy, or post externally.
 
 # Verification
@@ -88,13 +90,14 @@ documentation updates, config tweaks, and clearly specified changes.
 - Report exact command outputs, branch name, and commit hash.
 ```
 
-Launch command:
+Launch command (use `--worktree new-top-level` for active repo work; switch to
+`--worktree new-child` only for quick, throwaway one-off chores):
 
 ```bash
 orca orchestration worker-start \
   --spec-file /path/to/fix-spec.md \
   --task-title '<concise fix title>' \
-  --worktree new-child \
+  --worktree new-top-level \
   --repo name:<project> \
   --agent antigravity \
   --model gemini-helium \
@@ -226,3 +229,22 @@ orca bot item set <n> \
 # Close once done-means is verified
 orca bot item done <n> --json
 ```
+
+## 6. Graduating a validated project to a Dedicated Project Bot
+
+Only after a project is validated/live with paying users (or requires ongoing
+ops, PR monitoring, or customer workflows), propose a dedicated Tier 2 Project
+Bot (`SOUL.md`/`MEMORY.md`, Items, Automations, and cross-bot mail) instead of
+paying relay-token overhead during early MVP validation:
+
+```bash
+orca bot create \
+  --offer \
+  --name <project-bot> \
+  --purpose 'Own ongoing ops, PR monitoring, and customer workflows for <project>.' \
+  --worktree path:/path/to/project-worktree \
+  --json
+```
+
+`--offer` presents a confirmation card to the owner; the bot is created only
+when they accept.

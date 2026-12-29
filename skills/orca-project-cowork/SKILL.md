@@ -25,9 +25,14 @@ unapproved changes from escaping a feature branch.
    `gemini-4-neon`) for Project Lead architecture, decomposition, integration,
    and cross-cutting judgment. **`gemini-4-carbon` is frontier paid tier (like
    Neon) — never treat it as a low-cost replacement for Helium.**
-3. **One project, one isolated worktree.** Every authoring worker gets its own
-   `--worktree new-child --repo <project>` workspace and never touches
-   unrelated active workspaces.
+3. **One project, clean top-level worktree by default.** For MVPs, prototypes,
+   and active builds (~90% of projects), default to
+   `--worktree new-top-level --repo <project>` so each project worktree lives
+   cleanly under its own repository in Orca instead of cluttering the
+   coordinator bot's sidebar — while keeping direct 1-hop coordinator ↔ Project
+   Lead communication (zero extra relay quota). Reserve `--worktree new-child`
+   for quick, throwaway one-off chores (and ephemeral read-only blind reviews),
+   and never touch unrelated active workspaces.
 4. **Local commits only until owner approves.** Workers commit cleanly on
    their feature branch. They **never** `git push`, merge to `main`, deploy,
    publish packages, or post externally unless the owner explicitly approves.
@@ -47,13 +52,13 @@ Owner / Bot Chat (Portfolio Coordinator)
   Owns priorities, Orca Items, approvals, cross-project oversight
   │
   ├──► Project Lead Worker (--model gemini-pro-orchestrator-neon | gemini-4-neon)
-  │      Worktree: --worktree new-child --repo <project>
+  │      Worktree: --worktree new-top-level --repo <project> (default for MVPs/builds)
   │      Owns architecture, decomposition, integration, final verification
   │      └──► Subagents via invoke_subagent (Gemini Helium / gemini-helium)
   │             Parallel research, modular coding, tests, docs
   │
   ├──► Routine / Surgical Worker (--model gemini-helium)
-  │      Worktree: --worktree new-child --repo <project>
+  │      Worktree: --worktree new-top-level --repo <project> (or new-child for throwaway chores)
   │      Targeted bugfixes, small PR cleanups, doc updates, straightforward tasks
   │
   └──► Independent Blind Reviewer (--worktree new-child --repo <project>)
@@ -73,6 +78,18 @@ Owner / Bot Chat (Portfolio Coordinator)
 > Helium-level cost — both Neon and Carbon are frontier paid tiers. Use
 > `gemini-helium` for cost-efficient execution and parallel subagents.
 
+### Two-Tier Graduation Rule: Project Lead vs. Dedicated Project Bot
+
+Start every project as a **Project Lead worker** under its own top-level
+worktree. Only graduate it to a **Dedicated Project Bot** (`orca bot create`)
+once it earns persistent operational overhead — avoiding extra cross-bot relay
+tokens during early validation.
+
+| Tier | Role & Lifecycle | Workspace & State | Communication | When to use |
+|---|---|---|---|---|
+| **Tier 1 — Project Lead (Worker)** | Repo worktree Tech Lead for a feature, prototype, or MVP | `--worktree new-top-level --repo <project>` (use `new-child` only for quick, throwaway one-off chores) | Direct 1-hop coordinator ↔ Lead (zero extra relay quota) | Default for ~90% of projects: MVPs, prototypes, active builds, experiments |
+| **Tier 2 — Dedicated Project Bot** | Long-lived GM / PM owning ongoing operations | Dedicated bot with its own `SOUL.md` / `MEMORY.md`, Items, and Automations | Cross-bot mail (`orca orchestration send --to bot:<name>`) | Only after a project is validated/live with paying users, or requires ongoing ops, PR monitoring, or customer workflows |
+
 ## End-to-end cowork workflow
 
 1. **Frame with an Orca Item.** Before dispatching, check existing items
@@ -82,9 +99,11 @@ Owner / Bot Chat (Portfolio Coordinator)
 2. **Pick the lowest tier that fits.**
    - Architectural / multi-module feature → Project Lead (`gemini-pro-orchestrator-neon` or `gemini-4-neon`), with explicit instructions to delegate modular coding, tests, docs, and parallel searches to `Gemini Helium` subagents (`invoke_subagent`).
    - Targeted bugfix / docs / cleanup → Routine worker (`gemini-helium`).
-3. **Dispatch in a clean child worktree.** Write multi-line specs to a file and
-   launch with `--spec-file`, `--worktree new-child --repo <project>`, and
-   `--item <n>` (linking the worker automatically updates the item).
+3. **Dispatch in an isolated worktree.** Write multi-line specs to a file and
+   launch with `--spec-file`, `--worktree new-top-level --repo <project>`
+   (default for MVPs, prototypes, and active builds; reserve
+   `--worktree new-child` for quick throwaway chores), and `--item <n>`
+   (linking the worker automatically updates the item).
 4. **Enforce Definition of Done (DoD) before reporting.** Every authoring
    worker must verify and report exact command results before returning
    `worker_done`:
@@ -117,9 +136,7 @@ Owner / Bot Chat (Portfolio Coordinator)
 
 ## Worktree hygiene & safety guardrails
 
-- **Always isolate with `--worktree new-child`.** Never run two authoring
-  workers in the same workspace, and never modify unrelated active workspaces
-  or dirty checkouts belonging to the user.
+- **Use the right worktree placement.** Default to `--worktree new-top-level --repo <project>` for MVPs, prototypes, and active builds so worktrees sit cleanly under their own repo instead of cluttering the coordinator bot's sidebar. Reserve `--worktree new-child` for quick, throwaway one-off chores and ephemeral read-only blind reviews. Never run two authoring workers in the same workspace, and never modify unrelated active workspaces or dirty checkouts belonging to the user.
 - **Reopen owned workers cleanly.** To continue work on the same branch/task,
   use `orca orchestration send --to dispatch:<id>` (with `--item <n>` when the
   worker already settled so its follow-up report stays linked to the item).
@@ -135,22 +152,22 @@ Owner / Bot Chat (Portfolio Coordinator)
 ## Quick command reference
 
 ```bash
-# 1. Start a Project Lead worker (Neon orchestrator -> delegates coding/tests/docs to Helium subagents)
+# 1. Start a Project Lead worker (default: new-top-level under project repo; delegates to Helium subagents)
 orca orchestration worker-start \
   --spec-file /path/to/lead-spec.md \
   --task-title 'Implement billing webhook handler' \
-  --worktree new-child \
+  --worktree new-top-level \
   --repo name:<project> \
   --agent antigravity \
   --model gemini-pro-orchestrator-neon \
   --item <n> \
   --json
 
-# 2. Start a Helium-first routine / surgical worker
+# 2. Start a Helium-first routine / surgical worker (use new-child only for quick throwaway chores)
 orca orchestration worker-start \
   --spec-file /path/to/fix-spec.md \
   --task-title 'Fix CSV export header escaping' \
-  --worktree new-child \
+  --worktree new-top-level \
   --repo name:<project> \
   --agent antigravity \
   --model gemini-helium \
