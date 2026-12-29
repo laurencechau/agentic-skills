@@ -11,6 +11,8 @@ A cross-agent collection of [Agent Skills](https://agentskills.io/) compatible w
 | `quant-research` | Alpha/factor research: IC, neutralization, costs, deflated Sharpe, PBO; crypto, on-chain, equities |
 | `data-analysis` | polars + plotly + marimo analysis, statistics, charts |
 | `hotmail` | Safe Hotmail / Outlook.com read, search, organize, and draft CLI via Microsoft Graph API (no send, soft-delete only) |
+| `orca-project-cowork` | Multi-project Orca cowork: Neon Lead / Helium-first tiering, `new-top-level` default & Two-Tier Graduation, blind reviews, Orca Items |
+| `money-making-research` | Empirical side-income & micro-SaaS discovery, primary-source kill-filters, tax/cost red-teaming, 8-pillar operating blueprints |
 
 `trading-systems` and `data-analysis` build on `beautiful-python`; `quant-research` builds on `data-analysis` and `beautiful-python`.
 
